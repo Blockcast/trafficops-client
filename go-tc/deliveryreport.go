@@ -54,4 +54,24 @@ type DeliveryReport struct {
 	TenantID    int        `json:"tenant_id" db:"tenant_id"`
 	Tenant      *string    `json:"tenant,omitempty"`
 	LastUpdated *time.Time `json:"lastUpdated" db:"last_updated"`
+	// TransportProtocol is the user service's transport (FLUTE / ROUTE / MOQ).
+	TransportProtocol string `json:"transportProtocol" db:"transport_protocol"`
+	// ServiceSessionType is the user service session's type (proxy / live / files / signaling).
+	ServiceSessionType string `json:"serviceSessionType" db:"service_session_type"`
+	// SessionKey identifies the multicast session and is computed on read.
+	SessionKey     string           `json:"sessionKey" db:"-"`
+	Metrics        *DeliveryMetrics `json:"metrics,omitempty" db:"-" xml:"-"`
+	SessionMetrics *DeliveryMetrics `json:"sessionMetrics,omitempty" db:"-" xml:"-"`
+}
+
+// DeliveryMetrics are percentages of one receiver's, or one session's, delivery.
+type DeliveryMetrics struct {
+	CompletedBytes                uint64   `json:"completedBytes"`
+	MulticastShare                *float64 `json:"multicastShare"`
+	MulticastRepair               *float64 `json:"multicastRepair"`
+	UnicastRepair                 *float64 `json:"unicastRepair"`
+	CacheHitPercent               *float64 `json:"cacheHitPercent"`
+	CompletionPercent             *float64 `json:"completionPercent"`
+	FirstPassUpperBound           bool     `json:"firstPassUpperBound"`
+	RepairIncludesIncompleteFiles bool     `json:"repairIncludesIncompleteFiles"`
 }
