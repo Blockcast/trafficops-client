@@ -62,6 +62,33 @@ type DeliveryReport struct {
 	SessionKey     string           `json:"sessionKey" db:"-"`
 	Metrics        *DeliveryMetrics `json:"metrics,omitempty" db:"-" xml:"-"`
 	SessionMetrics *DeliveryMetrics `json:"sessionMetrics,omitempty" db:"-" xml:"-"`
+	// ReceiverKey identifies one receiver join; ReceiverMetrics and ReceiverTotals sum the
+	// group rows of that join. All three are computed on read.
+	ReceiverKey     string           `json:"receiverKey,omitempty" db:"-" xml:"-"`
+	ReceiverMetrics *DeliveryMetrics `json:"receiverMetrics,omitempty" db:"-" xml:"-"`
+	ReceiverTotals  *ReceiverTotals  `json:"receiverTotals,omitempty" db:"-" xml:"-"`
+}
+
+// ReceiverTotals are the counters of every group row of one receiver join, summed.
+type ReceiverTotals struct {
+	Groups             uint64 `json:"groups"`
+	Files              uint64 `json:"files"`
+	CompleteFiles      uint64 `json:"completeFiles"`
+	RcvSrcCount        uint64 `json:"rcvSrcCount"`
+	RcvSrcBytes        uint64 `json:"rcvSrcBytes"`
+	RcvRprCount        uint64 `json:"rcvRprCount"`
+	RcvRprBytes        uint64 `json:"rcvRprBytes"`
+	RprCount           uint64 `json:"rprCount"`
+	RprBytes           uint64 `json:"rprBytes"`
+	FecBlocksRecovered uint64 `json:"fecBlocksRecovered"`
+	FecDecodeErrors    uint64 `json:"fecDecodeErrors"`
+	RecoveredBytes     uint64 `json:"recoveredBytes"`
+	RcvErrCount        uint64 `json:"rcvErrCount"`
+	RcvErrBytes        uint64 `json:"rcvErrBytes"`
+	DupErrCount        uint64 `json:"dupErrCount"`
+	DupErrBytes        uint64 `json:"dupErrBytes"`
+	HitBytes           uint64 `json:"hitBytes"`
+	MissBytes          uint64 `json:"missBytes"`
 }
 
 // DeliveryMetrics are percentages of one receiver's, or one session's, delivery.
