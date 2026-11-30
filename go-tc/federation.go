@@ -81,11 +81,15 @@ type CDNFederationDeliveryService = struct {
 // CDNFederationV5 represents a Federation of some CDN as it appears in version
 // 5 of the Traffic Ops API.
 type CDNFederationV5 struct {
-	ID          int       `json:"id" db:"id"`
-	CName       string    `json:"cname" db:"cname"`
-	TTL         int       `json:"ttl" db:"ttl"`
-	Description *string   `json:"description" db:"description"`
-	Provider    *string   `json:"provider,omitempty" db:"provider"`
+	ID          int     `json:"id" db:"id"`
+	CName       string  `json:"cname" db:"cname"`
+	TTL         int     `json:"ttl" db:"ttl"`
+	Description *string `json:"description" db:"description"`
+	Provider    *string `json:"provider,omitempty" db:"provider"`
+	// MoQCapable and MoQPort let Traffic Router steer MoQ viewers to this
+	// federation's external CDN.
+	MoQCapable  *bool     `json:"moqCapable" db:"moq_capable"`
+	MoQPort     *int      `json:"moqPort" db:"moq_port"`
 	LastUpdated time.Time `json:"lastUpdated" db:"last_updated"`
 
 	DeliveryService *CDNFederationDeliveryService `json:"deliveryService,omitempty"`
@@ -204,6 +208,9 @@ type FederationResolverMapping struct {
 	// TTL is the Time-to-Live of a DNS response to a request to resolve this Federation's CNAME
 	TTL   *int    `json:"ttl"`
 	CName *string `json:"cname"`
+	// MoQCapable and MoQPort are read by Traffic Router's FederationMappingBuilder.
+	MoQCapable bool `json:"moqCapable"`
+	MoQPort    int  `json:"moqPort"`
 	ResolverMapping
 }
 
