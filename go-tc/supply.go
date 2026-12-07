@@ -25,6 +25,9 @@ type StakeNodeRequest struct {
 	StakeTxHash  string  `json:"stake_tx_hash"`
 	StakeAmount  float64 `json:"stake_amount"`
 	ChallengeKey string  `json:"challenge_key"`
+	// OwnerTenantID names the owner of the gateway's server rows; it needs
+	// SUPPLY-STAKE-OWNER:CREATE. Absent, the caller's own tenant is used.
+	OwnerTenantID *int `json:"owner_tenant_id,omitempty"`
 }
 
 // StakeNodeResponse is returned after successful staking.
