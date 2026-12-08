@@ -83,6 +83,7 @@ type ReceiverTotals struct {
 	FecBlocksRecovered uint64 `json:"fecBlocksRecovered"`
 	FecDecodeErrors    uint64 `json:"fecDecodeErrors"`
 	RecoveredBytes     uint64 `json:"recoveredBytes"`
+	ResendBytes        uint64 `json:"resendBytes"`
 	RcvErrCount        uint64 `json:"rcvErrCount"`
 	RcvErrBytes        uint64 `json:"rcvErrBytes"`
 	DupErrCount        uint64 `json:"dupErrCount"`
