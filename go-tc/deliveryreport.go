@@ -58,6 +58,8 @@ type DeliveryReport struct {
 	TransportProtocol string `json:"transportProtocol" db:"transport_protocol"`
 	// ServiceSessionType is the user service session's type (proxy / live / files / signaling).
 	ServiceSessionType string `json:"serviceSessionType" db:"service_session_type"`
+	// DeliveryServiceID is the ID of the user service's delivery service.
+	DeliveryServiceID int `json:"deliveryServiceId" db:"ds_id"`
 	// SessionKey identifies the multicast session and is computed on read.
 	SessionKey     string           `json:"sessionKey" db:"-"`
 	Metrics        *DeliveryMetrics `json:"metrics,omitempty" db:"-" xml:"-"`
