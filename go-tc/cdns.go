@@ -85,6 +85,11 @@ type CDNV5 struct {
 	// TTLOverride
 	//
 	TTLOverride *int `json:"ttlOverride,omitempty" db:"ttl_override"`
+
+	// DNSOnly makes Traffic Ops render a DNS-only Traffic Router profile for
+	// this CDN: no DNSSEC, and no DNSSEC or DS keys are generated for it. It
+	// cannot be combined with DNSSECEnabled.
+	DNSOnly bool `json:"dnsOnly" db:"dns_only"`
 }
 
 // A CDN represents a set of configuration and hardware that can be used to
