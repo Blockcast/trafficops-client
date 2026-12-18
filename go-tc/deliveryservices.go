@@ -1268,6 +1268,11 @@ type DeliveryServiceV50 struct {
 	CDNID int `json:"cdnId" db:"cdn_id"`
 	// CDNName is the name of the CDN to which the Delivery Service belongs.
 	CDNName *string `json:"cdnName"`
+	// CDNDomain is populated by t3c after the CDN object is fetched. It is
+	// intentionally not part of the Traffic Ops wire format; consumers need
+	// the domain to distinguish Traffic Ops' DNSSEC-compatible doubled
+	// ExampleURL from an unrelated multi-label hostname.
+	CDNDomain string `json:"-" db:"-"`
 	// CheckPath is a path which may be requested of the Delivery Service's
 	// origin to ensure it's working properly.
 	CheckPath *string `json:"checkPath" db:"check_path"`
