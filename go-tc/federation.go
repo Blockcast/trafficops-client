@@ -211,6 +211,9 @@ type FederationResolverMapping struct {
 	// MoQCapable and MoQPort are read by Traffic Router's FederationMappingBuilder.
 	MoQCapable bool `json:"moqCapable"`
 	MoQPort    int  `json:"moqPort"`
+	// ExtCDN is set for a CNAME that an ext-CDN target carries, in /federations/all only. Traffic Router answers it
+	// only once the CRConfig snapshot has that target.
+	ExtCDN bool `json:"extCDN,omitempty"`
 	ResolverMapping
 }
 
