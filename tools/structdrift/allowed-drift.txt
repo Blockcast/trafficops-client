@@ -32,6 +32,7 @@
 # POST that carries no CRConfig body -- it tells Traffic Ops to regenerate the
 # snapshot from the database. No caller can write a CRConfig* through this
 # client, so nothing can be erased by omitting these.
+CRConfig.AMTRelayFootprintReaches
 CRConfig.AMTRelaySourceReaches
 CRConfig.BlockcastEgressOverCap
 CRConfig.ExtCDNBudgets
