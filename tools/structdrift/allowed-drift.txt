@@ -35,6 +35,7 @@
 CRConfig.AMTRelayFootprintReaches
 CRConfig.AMTRelaySourceReaches
 CRConfig.BlockcastEgressOverCap
+CRConfig.ChannelCacheGroupAllow
 CRConfig.ExtCDNBudgets
 CRConfig.ExtCDNFederations
 CRConfigDeliveryService.CDNIMetadata
