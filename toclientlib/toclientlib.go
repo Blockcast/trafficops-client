@@ -218,6 +218,10 @@ func loginToken(token string) ([]byte, error) {
 
 // login tries to log in to Traffic Ops, and set the auth cookie in the Client. Returns the IP address of the remote Traffic Ops.
 func (to *TOClient) login() (ReqInf, error) {
+	// An idle connection may have been opened with a client certificate that has
+	// expired since; Traffic Ops would refuse a login on it.
+	to.Client.CloseIdleConnections()
+
 	path := "/user/login"
 	body := tc.UserCredentials{Username: to.UserName, Password: to.Password}
 	alerts := tc.Alerts{}
@@ -647,24 +651,6 @@ func reqTryLatest(reqF ReqF) ReqF {
 	}
 }
 
-// reqLogin makes the request, and if it fails, tries to log in again then makes the request again.
-// If the login fails, the original response is returned.
-// If the second request fails, it's returned. Login is only tried once.
-// This is designed to handle expired sessions, when the time between requests is longer than the session expiration;
-// it does not do perpetual retry.
-func reqLogin(reqF ReqF) ReqF {
-	return func(to *TOClient, method string, path string, body interface{}, header http.Header, response interface{}, raw bool) (ReqInf, error) {
-		inf, err := reqF(to, method, path, body, header, response, raw)
-		if inf.StatusCode != http.StatusUnauthorized && inf.StatusCode != http.StatusForbidden {
-			return inf, err
-		}
-		if _, lerr := to.login(); lerr != nil {
-			return inf, err
-		}
-		return reqF(to, method, path, body, header, response, raw)
-	}
-}
-
 // reqFallback calls reqF, and if Traffic Ops doesn't support the latest version,
 // falls back to the previous and retries, recursively.
 // If all supported versions fail, the last response error is returned.
@@ -717,8 +703,7 @@ func reqAPI(reqF ReqF) ReqF {
 // Note processing on the following codes:
 // 304 http.StatusNotModified  - Will return the 304 in ReqInf, a nil error, and a nil response.
 //
-// 401 http.StatusUnauthorized - Via to.request(), Same as 403 Forbidden.
-// 403 http.StatusForbidden    - Via to.request()
+// 401 http.StatusUnauthorized - Via to.request()
 //
 //	Will try to log in again, and try the request again.
 //	The second request is returned, even if it fails.
@@ -792,15 +777,18 @@ func makeRequestWithHeader(to *TOClient, method, path string, body interface{}, 
 // additional HTTP headers to send, and optionally a reference into which to
 // place a decoded response.
 func (to *TOClient) Req(method string, path string, body interface{}, header http.Header, response interface{}) (ReqInf, error) {
-	reqF := composeReqFuncs(makeRequestWithHeader, []MidReqF{reqTryLatest, reqFallback, reqAPI, reqLogin})
+	reqF := composeReqFuncs(makeRequestWithHeader, []MidReqF{reqTryLatest, reqFallback, reqAPI})
 	return reqF(to, method, path, body, header, response, false)
 }
 
 // request performs the HTTP request to Traffic Ops, trying to refresh the
-// cookie if an Unauthorized or Forbidden code is received. It only tries once.
-// If the login fails, the original Unauthorized/Forbidden response is
-// returned. If the login succeeds and the subsequent re-request fails, the
-// re-request's response is returned even if it's another Unauthorized/Forbidden.
+// cookie if an Unauthorized code is received. It only tries once. If the login
+// fails, the original Unauthorized response is returned. If the login succeeds
+// and the subsequent re-request fails, the re-request's response is returned
+// even if it's another Unauthorized. A Forbidden is returned as it is: every
+// Traffic Ops since 4.0.0 answers a missing or expired session with a 401
+// (GetUserFromReq), and a 403 only to a user that it knows, which a new login
+// cannot change.
 // Returns the response, the remote address of the Traffic Ops instance used,
 // and any error.
 //
@@ -815,7 +803,7 @@ func (to *TOClient) request(method, path string, body []byte, header http.Header
 	if err != nil {
 		return r, remoteAddr, err
 	}
-	if r.StatusCode != http.StatusUnauthorized && r.StatusCode != http.StatusForbidden {
+	if r.StatusCode != http.StatusUnauthorized {
 		err = to.errorFromStatusCode(r, err, path)
 		return r, remoteAddr, err
 	}
@@ -823,8 +811,9 @@ func (to *TOClient) request(method, path string, body []byte, header http.Header
 		err = to.errorFromStatusCode(r, err, path) // if re-logging-in fails, return the original request's response
 		return r, remoteAddr, err
 	}
+	log.Close(r.Body, "closing the unauthorized response's body")
 
-	// return second request, even if it's another Unauthorized or Forbidden.
+	// return second request, even if it's another Unauthorized.
 	r, remoteAddr, err = to.RawRequestWithHdr(method, path, body, header)
 	err = to.errorFromStatusCode(r, err, path)
 	return r, remoteAddr, err
